@@ -32,7 +32,13 @@ This is the **Cursor Cookbook** — a collection of four independent SDK example
 
 All examples require `CURSOR_API_KEY` (obtain from https://cursor.com/dashboard/integrations). The Next.js apps prompt for it on first launch; the CLI tools read it from the environment.
 
+### Dependency installation
+
+Use `pnpm install --ignore-scripts` instead of plain `pnpm install`. The `@cursor/sdk` package has a transitive `sqlite3` native dependency whose `node-gyp` build script tries to download Node headers from `nodejs.org`. If that domain is unreachable, the build fails and blocks the entire install. Skipping scripts is safe — `sqlite3` is not needed at runtime for any of these examples, and `esbuild` platform binaries are resolved from the lockfile without a postinstall script in newer versions.
+
 ### Known caveats
 
 - The two Next.js apps (`app-builder` and `agent-kanban`) both default to port 3000. Run them on different ports if needed: `PORT=3001 pnpm dev`.
+- `next build` (production build) for the Next.js apps will fail if `fonts.googleapis.com` is unreachable, because the layout uses `next/font/google`. Dev mode (`pnpm dev`) works fine — it falls back gracefully.
+- **Bun** is installed globally via `npm install -g bun`. It is required only for `sdk/coding-agent-cli`.
 - No Docker, databases, caches, or external infrastructure required — all state is ephemeral or stored in local JSON files.
